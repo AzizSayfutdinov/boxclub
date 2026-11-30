@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import {url, isActive} from "../lib/url";
+import logo from "../assets/logo-mark.png";
 
 const items = [
 
@@ -17,8 +19,18 @@ const current = Astro.url.pathname;
 <header class="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-900/90 backdrop-blur">
   <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4" aria-label="Hauptnavigation">
 
-    <a href={url("/")} class="text-lg font-bold tracking-tight">
-      BOXCLUB <span class="text-red-600">LUSTENAU</span>
+    <a href={url("/")} class="flex items-center gap-3" aria-label="Boxclub Lustenau – Startseite">
+      <Image
+        src={logo}
+        alt=""
+        width={96}
+        densities={[1, 2]}
+        loading="eager"
+        class="h-11 w-auto"
+      />
+      <span class="hidden text-lg font-bold tracking-tight sm:inline">
+        BOXCLUB <span class="text-brand">LUSTENAU</span>
+      </span>
     </a>
 
     <!-- Desktop menu -->
@@ -29,8 +41,8 @@ const current = Astro.url.pathname;
             href={url(item.href)}
             aria-current={isActive(current, item.href) ? "page" : undefined}
             class:list={[
-              "text-sm font-medium uppercase tracking-wide transition-colors hover:text-red-500",
-              isActive(current, item.href) ? "text-red-600" : "text-neutral-300",
+              "text-sm font-medium uppercase tracking-wide transition-colors hover:text-brand-light",
+              isActive(current, item.href) ? "text-brand" : "text-neutral-300",
             ]}
           >
             {item.label}
@@ -63,7 +75,7 @@ const current = Astro.url.pathname;
           aria-current={isActive(current, item.href) ? "page" : undefined}
           class:list={[
             "block py-3 text-sm font-medium uppercase tracking-wide",
-            isActive(current, item.href) ? "text-red-600" : "text-neutral-300",
+            isActive(current, item.href) ? "text-brand" : "text-neutral-300",
           ]}
         >
           {item.label}

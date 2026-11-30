@@ -2,10 +2,10 @@
 import BaseLayout from "../layout/BaseLayout.astro";
 
 const input =
-  "w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-red-600 focus:ring-1 focus:ring-red-600 user-invalid:border-red-500";
+  "w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand user-invalid:border-red-500";
 const label = "mb-1 block text-sm font-medium text-neutral-300";
 const fieldset = "rounded-lg border border-neutral-800 p-6";
-const legend = "px-2 text-sm font-semibold uppercase tracking-wide text-red-600";
+const legend = "px-2 text-sm font-semibold uppercase tracking-wide text-brand";
 
 const today = new Date().toISOString().slice(0, 10);
 ---
@@ -15,7 +15,7 @@ const today = new Date().toISOString().slice(0, 10);
     <h1 class="text-4xl font-bold">Anmeldung</h1>
     <p class="mt-4 text-neutral-300">
       Schick uns deine Daten und wir melden uns mit allen Infos zum
-      Probetraining. Felder mit <span class="text-red-600">*</span> sind
+      Probetraining. Felder mit <span class="text-brand">*</span> sind
       Pflichtfelder.
     </p>
 
@@ -27,12 +27,12 @@ const today = new Date().toISOString().slice(0, 10);
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class={label} for="first_name">Vorname <span class="text-red-600">*</span></label>
+            <label class={label} for="first_name">Vorname <span class="text-brand">*</span></label>
             <input class={input} id="first_name" name="first_name" type="text"
                    required autocomplete="given-name" />
           </div>
           <div>
-            <label class={label} for="last_name">Nachname <span class="text-red-600">*</span></label>
+            <label class={label} for="last_name">Nachname <span class="text-brand">*</span></label>
             <input class={input} id="last_name" name="last_name" type="text"
                    required autocomplete="family-name" />
           </div>
@@ -40,7 +40,7 @@ const today = new Date().toISOString().slice(0, 10);
 
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label class={label} for="birth_date">Geburtsdatum <span class="text-red-600">*</span></label>
+            <label class={label} for="birth_date">Geburtsdatum <span class="text-brand">*</span></label>
             <input class={input} id="birth_date" name="birth_date" type="date"
                    required min="1920-01-01" max={today} autocomplete="bday" />
           </div>
@@ -52,7 +52,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
 
         <div class="mt-4">
-          <label class={label} for="email">E-Mail <span class="text-red-600">*</span></label>
+          <label class={label} for="email">E-Mail <span class="text-brand">*</span></label>
           <input class={input} id="email" name="email" type="email"
                  required autocomplete="email" />
         </div>
@@ -87,7 +87,7 @@ const today = new Date().toISOString().slice(0, 10);
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class={label} for="guardian_name">Name <span class="text-red-600">*</span></label>
+            <label class={label} for="guardian_name">Name <span class="text-brand">*</span></label>
             <input class={input} id="guardian_name" name="guardian_name" type="text" data-guardian-required />
           </div>
           <div>
@@ -97,7 +97,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
 
         <div class="mt-4">
-          <label class={label} for="guardian_email">E-Mail <span class="text-red-600">*</span></label>
+          <label class={label} for="guardian_email">E-Mail <span class="text-brand">*</span></label>
           <input class={input} id="guardian_email" name="guardian_email" type="email" data-guardian-required />
         </div>
       </fieldset>
@@ -108,7 +108,7 @@ const today = new Date().toISOString().slice(0, 10);
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class={label} for="group">Gewünschte Gruppe <span class="text-red-600">*</span></label>
+            <label class={label} for="group">Gewünschte Gruppe <span class="text-brand">*</span></label>
             <select class={input} id="group" name="group" required>
               <option value="">Bitte wählen …</option>
               <option value="kinder">Kinder (6–12)</option>
@@ -141,25 +141,25 @@ const today = new Date().toISOString().slice(0, 10);
 
         <label class="flex gap-3 text-sm text-neutral-300">
           <input type="checkbox" name="privacy_accepted" required
-                 class="mt-1 h-4 w-4 shrink-0 accent-red-600" />
+                 class="mt-1 h-4 w-4 shrink-0 accent-brand" />
           <span>
             <!-- TODO: Fill in the correct URL to the Datenschutzerklärung -->
-            Ich habe die <a href="#" class="text-red-500 underline">Datenschutzerklärung</a>
+            Ich habe die <a href="#" class="text-brand-light underline">Datenschutzerklärung</a>
             gelesen und stimme der Verarbeitung meiner Daten zu.
-            <span class="text-red-600">*</span>
+            <span class="text-brand">*</span>
           </span>
         </label>
 
         <label class="mt-4 flex gap-3 text-sm text-neutral-300">
           <input type="checkbox" name="photo_consent"
-                 class="mt-1 h-4 w-4 shrink-0 accent-red-600" />
+                 class="mt-1 h-4 w-4 shrink-0 accent-brand" />
           <span>Ich bin damit einverstanden, dass Fotos vom Training veröffentlicht werden.</span>
         </label>
       </fieldset>
 
       <div class="flex items-center gap-4">
         <button type="submit"
-                class="rounded-md bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-neutral-900">
+                class="rounded-md bg-brand px-6 py-3 font-semibold text-neutral-950 transition hover:bg-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light focus:ring-offset-2 focus:ring-offset-neutral-900">
           Anmeldung absenden
         </button>
         <p id="form-status" role="status" aria-live="polite" class="text-sm text-neutral-400"></p>

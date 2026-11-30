@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Brand colours sampled from src/assets/logo.jpeg (shield outline + ring ropes) */
+@theme {
+  --color-brand: #019f45;
+  --color-brand-light: #02bf53;
+  --color-brand-dark: #017a35;
+}
