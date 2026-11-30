@@ -16,4 +16,6 @@ Start the project with the following command from the root:
 npm run dev
 ```
 # TODOs
-- [ ] TODO: Fill in the correct URL to the Datenschutzerklärung  
+- [ ] Fill in the correct URL to the Datenschutzerklärung  
+- [ ] Create gmail for boxclub
+- [ ] Purchase domain under boxclub email + other settings
