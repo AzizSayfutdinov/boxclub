@@ -1,23 +1,15 @@
 ---
-import "../styles/global.css"
-
 import { Image } from "astro:assets";
 
 import pose from "../assets/pose.jpg"
 import ring from "../assets/ring.jpg"
 import gloves from "../assets/gloves1.jpg"
 
----
-<html lang="de">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-		<meta name="viewport" content="width=device-width" />
-		<title>Boxclub Lustenau</title>
-	</head>
-	<body class="bg-neutral-900 text-neutral-100">
+import  BaseLayout from "../layout/BaseLayout.astro";
 
-		<!-- Hero -->
+---
+<BaseLayout title="Home">
+<!-- Hero -->
 		<section class="relative h-[70vh]">
 			<Image
 				src={ring}
@@ -44,5 +36,4 @@ import gloves from "../assets/gloves1.jpg"
 			</div>
 		</section>
 
-	</body>
-</html>
+</BaseLayout>

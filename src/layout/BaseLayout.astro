@@ -1,0 +1,39 @@
+---
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+import {url} from "../lib/url";
+
+interface Props {
+
+    title: string;
+    description?: string;
+}
+
+
+const {
+    title, 
+    description = "Boxclub Lustenau - Training for Einsteiger und Wettkämpfer",
+} = Astro.props;
+
+---
+
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
+    <title>{title} Boxclub Lustenau</title>
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-neutral-900 text-neutral-100 antialiased">
+    <Nav />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <footer class="border-t border-neutral-800 px-6 py-8 text-sm text-neutral-400">
+      <p>&copy; {new Date().getFullYear()} Boxclub Lustenau</p>
+    </footer>
+  </body>
+</html>

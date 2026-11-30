@@ -1,0 +1,85 @@
+---
+import {url, isActive} from "../lib/url";
+
+const items = [
+
+{href: "/", label: "Home"},
+{href: "/news", label: "News"},
+{href: "/contacts", label: "Kontakt"},
+{href: "/registration", label: "Anmeldung"},
+{href: "/members", label: "Mitglieder"},
+];
+
+const current = Astro.url.pathname;
+---
+
+
+<header class="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-900/90 backdrop-blur">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4" aria-label="Hauptnavigation">
+
+    <a href={url("/")} class="text-lg font-bold tracking-tight">
+      BOXCLUB <span class="text-red-600">LUSTENAU</span>
+    </a>
+
+    <!-- Desktop menu -->
+    <ul class="hidden gap-8 md:flex">
+      {items.map((item) => (
+        <li>
+          <a
+            href={url(item.href)}
+            aria-current={isActive(current, item.href) ? "page" : undefined}
+            class:list={[
+              "text-sm font-medium uppercase tracking-wide transition-colors hover:text-red-500",
+              isActive(current, item.href) ? "text-red-600" : "text-neutral-300",
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile toggle -->
+    <button
+      id="menu-toggle"
+      type="button"
+      class="md:hidden"
+      aria-label="Menü öffnen"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <ul id="mobile-menu" hidden class="border-t border-neutral-800 px-6 pb-4 md:hidden">
+    {items.map((item) => (
+      <li>
+        <a
+          href={url(item.href)}
+          aria-current={isActive(current, item.href) ? "page" : undefined}
+          class:list={[
+            "block py-3 text-sm font-medium uppercase tracking-wide",
+            isActive(current, item.href) ? "text-red-600" : "text-neutral-300",
+          ]}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    menu?.toggleAttribute("hidden", open);
+  });
+</script>
