@@ -10,3 +10,9 @@ The box team needs a webpage to finalize its registration
 - Visually pleasing
 - Easy updates via form (login for members or trainers to send updates)
 
+# Run and local dev
+Start the project with the following command from the root: 
+```bash
+npm run dev
+
+```

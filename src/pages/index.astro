@@ -1,0 +1,48 @@
+---
+import "../styles/global.css"
+
+import { Image } from "astro:assets";
+
+import pose from "../assets/pose.jpg"
+import ring from "../assets/ring.jpg"
+import gloves from "../assets/gloves1.jpg"
+
+---
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<title>Boxclub Lustenau</title>
+	</head>
+	<body class="bg-neutral-900 text-neutral-100">
+
+		<!-- Hero -->
+		<section class="relative h-[70vh]">
+			<Image
+				src={ring}
+				alt="Boxring im Boxclub Lustenau"
+				width={1600}
+				loading="eager"
+				class="absolute inset-0 h-full w-full object-cover"
+			/>
+			<div class="absolute inset-0 bg-black/55"></div>
+			<div class="relative flex h-full flex-col justify-center px-8">
+				<h1 class="text-5xl font-bold tracking-tight md:text-7xl">Boxclub Lustenau</h1>
+				<p class="mt-4 max-w-xl text-lg text-neutral-300">
+					Training für Einsteiger und Wettkämpfer.
+				</p>
+			</div>
+		</section>
+
+		<!-- Gallery -->
+		<section class="mx-auto max-w-5xl px-8 py-16">
+			<h2 class="mb-8 text-3xl font-semibold">Das Training</h2>
+			<div class="grid gap-6 sm:grid-cols-2">
+				<Image src={gloves} alt="Boxhandschuhe" width={800} class="rounded-lg" />
+				<Image src={pose} alt="Boxerin in Grundstellung" width={800} class="rounded-lg" />
+			</div>
+		</section>
+
+	</body>
+</html>
