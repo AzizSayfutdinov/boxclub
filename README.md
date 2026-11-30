@@ -1,0 +1,12 @@
+# Intro
+The box team needs a webpage to finalize its registration
+
+# Requirements 
+- Impressum on the webpage with contacts 
+- Webpage with URL pointing to `www.boxclub-lustenau.at`
+- Registration form on the website for new members or visits or trial sessions
+
+# Nice to have
+- Visually pleasing
+- Easy updates via form (login for members or trainers to send updates)
+
