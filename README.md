@@ -14,5 +14,6 @@ The box team needs a webpage to finalize its registration
 Start the project with the following command from the root: 
 ```bash
 npm run dev
-
 ```
+# TODOs
+- [ ] TODO: Fill in the correct URL to the Datenschutzerklärung  

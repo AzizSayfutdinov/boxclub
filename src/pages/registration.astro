@@ -1,10 +1,221 @@
 ---
 import BaseLayout from "../layout/BaseLayout.astro";
+
+const input =
+  "w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-red-600 focus:ring-1 focus:ring-red-600 user-invalid:border-red-500";
+const label = "mb-1 block text-sm font-medium text-neutral-300";
+const fieldset = "rounded-lg border border-neutral-800 p-6";
+const legend = "px-2 text-sm font-semibold uppercase tracking-wide text-red-600";
+
+const today = new Date().toISOString().slice(0, 10);
 ---
 
 <BaseLayout title="Anmeldung">
- <section class="mx-auto max-w-5xl px-6 py-16">
+  <section class="mx-auto max-w-2xl px-6 py-16">
     <h1 class="text-4xl font-bold">Anmeldung</h1>
-    <p class="mt-4 text-neutral-300">Kommt bald.</p>
+    <p class="mt-4 text-neutral-300">
+      Schick uns deine Daten und wir melden uns mit allen Infos zum
+      Probetraining. Felder mit <span class="text-red-600">*</span> sind
+      Pflichtfelder.
+    </p>
+
+    <form id="registration-form" class="mt-10 space-y-8" novalidate={false}>
+
+      <!-- Person -->
+      <fieldset class={fieldset}>
+        <legend class={legend}>Persönliche Daten</legend>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="first_name">Vorname <span class="text-red-600">*</span></label>
+            <input class={input} id="first_name" name="first_name" type="text"
+                   required autocomplete="given-name" />
+          </div>
+          <div>
+            <label class={label} for="last_name">Nachname <span class="text-red-600">*</span></label>
+            <input class={input} id="last_name" name="last_name" type="text"
+                   required autocomplete="family-name" />
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="birth_date">Geburtsdatum <span class="text-red-600">*</span></label>
+            <input class={input} id="birth_date" name="birth_date" type="date"
+                   required min="1920-01-01" max={today} autocomplete="bday" />
+          </div>
+          <div>
+            <label class={label} for="phone">Telefon</label>
+            <input class={input} id="phone" name="phone" type="tel"
+                   autocomplete="tel" placeholder="+43 ..." />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class={label} for="email">E-Mail <span class="text-red-600">*</span></label>
+          <input class={input} id="email" name="email" type="email"
+                 required autocomplete="email" />
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto_1fr]">
+          <div>
+            <label class={label} for="street">Straße &amp; Nr.</label>
+            <input class={input} id="street" name="street" type="text"
+                   autocomplete="street-address" />
+          </div>
+          <div class="sm:w-28">
+            <label class={label} for="postal_code">PLZ</label>
+            <input class={input} id="postal_code" name="postal_code" type="text"
+                   inputmode="numeric" pattern="[0-9]{4,5}"
+                   autocomplete="postal-code" />
+          </div>
+          <div>
+            <label class={label} for="city">Ort</label>
+            <input class={input} id="city" name="city" type="text"
+                   autocomplete="address-level2" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Guardian: revealed only for under-18s -->
+      <fieldset id="guardian-fields" class={fieldset} hidden>
+        <legend class={legend}>Erziehungsberechtigte:r</legend>
+        <p class="mb-4 text-sm text-neutral-400">
+          Für Minderjährige benötigen wir die Zustimmung eines
+          Erziehungsberechtigten.
+        </p>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="guardian_name">Name <span class="text-red-600">*</span></label>
+            <input class={input} id="guardian_name" name="guardian_name" type="text" data-guardian-required />
+          </div>
+          <div>
+            <label class={label} for="guardian_phone">Telefon</label>
+            <input class={input} id="guardian_phone" name="guardian_phone" type="tel" />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class={label} for="guardian_email">E-Mail <span class="text-red-600">*</span></label>
+          <input class={input} id="guardian_email" name="guardian_email" type="email" data-guardian-required />
+        </div>
+      </fieldset>
+
+      <!-- Training -->
+      <fieldset class={fieldset}>
+        <legend class={legend}>Training</legend>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="group">Gewünschte Gruppe <span class="text-red-600">*</span></label>
+            <select class={input} id="group" name="group" required>
+              <option value="">Bitte wählen …</option>
+              <option value="kinder">Kinder (6–12)</option>
+              <option value="jugend">Jugend (13–17)</option>
+              <option value="erwachsene">Erwachsene</option>
+              <option value="fitness">Fitnessboxen</option>
+            </select>
+          </div>
+          <div>
+            <label class={label} for="experience">Erfahrung</label>
+            <select class={input} id="experience" name="experience">
+              <option value="keine">Keine</option>
+              <option value="anfaenger">Anfänger</option>
+              <option value="fortgeschritten">Fortgeschritten</option>
+              <option value="wettkampf">Wettkampf</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class={label} for="message">Nachricht</label>
+          <textarea class={input} id="message" name="message" rows="4"
+                    placeholder="Fragen, Wunschtermine, …"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Consent -->
+      <fieldset class={fieldset}>
+        <legend class={legend}>Einwilligung</legend>
+
+        <label class="flex gap-3 text-sm text-neutral-300">
+          <input type="checkbox" name="privacy_accepted" required
+                 class="mt-1 h-4 w-4 shrink-0 accent-red-600" />
+          <span>
+            <!-- TODO: Fill in the correct URL to the Datenschutzerklärung -->
+            Ich habe die <a href="#" class="text-red-500 underline">Datenschutzerklärung</a>
+            gelesen und stimme der Verarbeitung meiner Daten zu.
+            <span class="text-red-600">*</span>
+          </span>
+        </label>
+
+        <label class="mt-4 flex gap-3 text-sm text-neutral-300">
+          <input type="checkbox" name="photo_consent"
+                 class="mt-1 h-4 w-4 shrink-0 accent-red-600" />
+          <span>Ich bin damit einverstanden, dass Fotos vom Training veröffentlicht werden.</span>
+        </label>
+      </fieldset>
+
+      <div class="flex items-center gap-4">
+        <button type="submit"
+                class="rounded-md bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-neutral-900">
+          Anmeldung absenden
+        </button>
+        <p id="form-status" role="status" aria-live="polite" class="text-sm text-neutral-400"></p>
+      </div>
+    </form>
   </section>
 </BaseLayout>
+
+<script>
+  const form = document.getElementById("registration-form") as HTMLFormElement;
+  const birthDate = document.getElementById("birth_date") as HTMLInputElement;
+  const guardian = document.getElementById("guardian-fields") as HTMLFieldSetElement;
+  const status = document.getElementById("form-status") as HTMLParagraphElement;
+
+  function ageOn(value: string): number | null {
+    if (!value) return null;
+    const b = new Date(value);
+    if (Number.isNaN(b.getTime())) return null;
+    const now = new Date();
+    let age = now.getFullYear() - b.getFullYear();
+    const m = now.getMonth() - b.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+    return age;
+  }
+
+  function syncGuardian() {
+    const age = ageOn(birthDate.value);
+    const minor = age !== null && age < 18;
+
+    guardian.hidden = !minor;
+
+    // `required` must be removed while hidden — a hidden required field
+    // can't be focused, so the browser blocks submit with no visible error.
+    guardian
+      .querySelectorAll<HTMLInputElement>("[data-guardian-required]")
+      .forEach((el) => (el.required = minor));
+  }
+
+  birthDate.addEventListener("change", syncGuardian);
+  syncGuardian();
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    // Unchecked boxes are absent from FormData — normalise to booleans.
+    const payload = {
+      ...data,
+      privacy_accepted: form.privacy_accepted.checked,
+      photo_consent: form.photo_consent.checked,
+    };
+
+    console.log("Registration payload:", payload);
+
+    status.textContent = "Daten in der Konsole ausgegeben (noch kein Backend).";
+    status.className = "text-sm text-green-500";
+  });
+</script>
