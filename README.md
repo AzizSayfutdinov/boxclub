@@ -26,11 +26,19 @@ visible in the JS bundle, and CORS only restricts browsers, not `curl`. Reading
 the DB is not possible (RLS default-deny), but anyone can POST fake
 registrations. Harden before announcing the form:
 
-- [ ] Cloudflare Turnstile — site key in the form, `TURNSTILE_SECRET` via
-      `supabase secrets set`, verify the token in the function before inserting
-- [ ] Honeypot field — hidden input, return a fake success when it is filled
-- [ ] Rate limit per email/IP per day
-- [ ] Double opt-in — only notify trainers after the applicant confirms by email
-      (also protects Resend sender reputation against bounces)
-- [ ] Remove the temporary `detail: error.message` from the function's error
-      response before going live
+Deliberately **no captcha** — Turnstile was evaluated and removed to avoid
+another third party receiving visitor data. Network-level flooding is already
+absorbed upstream (Supabase sits behind Cloudflare, GitHub Pages behind Fastly);
+what is left for us is application-level abuse.
+
+- [x] Honeypot field — off-screen `website` input; the function returns a fake
+      success and writes nothing when it is filled
+- [x] Server-side validation — the browser's checks are a UX nicety; the
+      function re-validates every field, since the endpoint is public
+- [x] Double opt-in — `register` only stores the row (`status = 'pending'`) and
+      emails a confirmation link. Trainers are notified by the separate
+      `confirm` function once that link is clicked. Tokens are UUIDs, valid 7 days.
+- [ ] Purge unconfirmed rows older than 30 days (stated in the Datenschutz)
+- [ ] Rate limit per hashed IP / email per day, pruned after 24h
+- [ ] Kill switch — a settings row the function reads, to disable the endpoint
+- [ ] Timing check — reject submissions under ~3s after page load

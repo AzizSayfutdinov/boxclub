@@ -1,21 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { confirmToApplicant, notifyTrainers, type Registration } from "./email.ts";
-
-const ALLOWED = new Set([
-  "https://www.boxclub-lustenau.at",
-  "https://boxclub-lustenau.at",
-  "http://localhost:4321"
-]);
-
-function cors(req: Request): Record<string, string> {
-  const origin = req.headers.get("Origin") ?? "";
-  return {
-    "Access-Control-Allow-Origin": ALLOWED.has(origin) ? origin : "https://www.boxclub-lustenau.at",
-    "Access-Control-Allow-Headers": "content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
+import { jsonResponder } from "../_shared/cors.ts";
+import { requestConfirmation, type Registration } from "../_shared/email.ts";
 
 function ageOn(birthDate: string): number {
   const b = new Date(birthDate);
@@ -27,19 +12,22 @@ function ageOn(birthDate: string): number {
 }
 
 Deno.serve(async (req) => {
-  // Headers depend on the caller's Origin, so build them per request.
-  const headers = cors(req);
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...headers, "Content-Type": "application/json" },
-    });
+  const { headers, json } = jsonResponder(req);
 
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   try {
     const b = await req.json();
+
+    // --- honeypot ---
+    // `website` is hidden from humans. Anything in it is a bot, so report
+    // success and write nothing — a visible rejection just teaches the bot
+    // to try again without the field.
+    if (typeof b.website === "string" && b.website.trim() !== "") {
+      console.warn("honeypot triggered");
+      return json({ ok: true, id: null });
+    }
 
     // --- validation (the browser's checks are a UX nicety, not a guarantee) ---
     const required = ["first_name", "last_name", "birth_date", "email", "training_group"];
@@ -63,6 +51,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // 122 bits of entropy — not guessable, and single-purpose.
+    const token = crypto.randomUUID();
+
     const { data, error } = await supabase
       .from("registrations")
       .insert({
@@ -82,6 +73,8 @@ Deno.serve(async (req) => {
         message: b.message || null,
         privacy_accepted: true,
         photo_consent: b.photo_consent === true,
+        status: "pending",
+        confirmation_token: token,
       })
       .select()
       .single();
@@ -93,21 +86,17 @@ Deno.serve(async (req) => {
 
     const registration = data as Registration;
 
-    // The row is already saved — email is a notification, not part of the
-    // transaction. allSettled so one failing send never blocks the other,
-    // and neither ever turns a successful registration into an error.
-    const results = await Promise.allSettled([
-      notifyTrainers(registration),
-      confirmToApplicant(registration),
-    ]);
-
-    for (const [i, r] of results.entries()) {
-      if (r.status === "rejected") {
-        console.error(i === 0 ? "trainer mail failed" : "applicant mail failed", r.reason);
-      }
+    // Double opt-in: trainers are NOT told yet. Only the applicant hears from
+    // us, and only to prove the address is theirs.
+    let mail: "fulfilled" | "rejected" = "fulfilled";
+    try {
+      await requestConfirmation(registration, token);
+    } catch (err) {
+      console.error("confirmation mail failed", err);
+      mail = "rejected";
     }
 
-    return json({ ok: true, id: registration.id });
+    return json({ ok: true, id: registration.id, mail });
   } catch (err) {
     console.error(err);
     return json({ error: "bad_request" }, 400);

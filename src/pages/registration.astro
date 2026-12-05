@@ -22,6 +22,14 @@ const today = new Date().toISOString().slice(0, 10);
 
     <form id="registration-form" class="mt-10 space-y-8" novalidate={false}>
 
+      <!-- Honeypot: invisible to humans, irresistible to form-filling bots.
+           Positioned off-screen rather than display:none — some bots skip
+           hidden fields but happily fill positioned ones. -->
+      <div class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+        <label for="website">Bitte dieses Feld leer lassen</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
       <!-- Person -->
       <fieldset class={fieldset}>
         <legend class={legend}>Persönliche Daten</legend>
@@ -167,6 +175,7 @@ const today = new Date().toISOString().slice(0, 10);
       </div>
     </form>
   </section>
+
 </BaseLayout>
 
 <script>
@@ -233,7 +242,8 @@ const today = new Date().toISOString().slice(0, 10);
 
       form.reset();
       syncGuardian();          // reset() clears the birthdate; re-hide guardian fields
-      status.textContent = "Danke! Wir melden uns in Kürze.";
+      status.textContent =
+        "Fast geschafft! Bitte bestätige den Link in der E-Mail, die wir dir gerade geschickt haben.";
       status.className = "text-sm text-brand";
     } catch (err) {
       console.error(err);

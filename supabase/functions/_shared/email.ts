@@ -14,6 +14,11 @@ const FROM =
   Deno.env.get("MAIL_FROM") ??
   "Boxclub Lustenau <anmeldung@boxclub-lustenau.at>";
 
+/** Base URL used to build the confirmation link. */
+const SITE_URL =
+  Deno.env.get("SITE_URL")?.replace(/\/+$/, "") ??
+  "https://www.boxclub-lustenau.at";
+
 export type Registration = {
   id: string;
   first_name: string;
@@ -152,8 +157,54 @@ export async function notifyTrainers(r: Registration): Promise<void> {
   });
 }
 
+/**
+ * Step 1 of double opt-in: ask the applicant to confirm.
+ * Trainers are NOT notified until this link is clicked.
+ */
+export async function requestConfirmation(
+  r: Registration,
+  token: string,
+): Promise<void> {
+  // For minors the guardian is the right person to confirm — copy them in.
+  const to = [r.email];
+  if (r.guardian_email && r.guardian_email !== r.email) to.push(r.guardian_email);
+
+  const link = `${SITE_URL}/bestaetigung?token=${encodeURIComponent(token)}`;
+
+  const body = `
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
+      Hallo ${esc(r.first_name)},
+    </p>
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
+      danke für deine Anmeldung beim Boxclub Lustenau. Bitte bestätige noch
+      kurz, dass diese E-Mail-Adresse wirklich dir gehört – erst dann geben
+      wir deine Anmeldung an unsere Trainer weiter.
+    </p>
+    <p style="margin:24px 0;">
+      <a href="${esc(link)}"
+         style="display:inline-block;background:#019f45;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;font-size:15px;">
+        Anmeldung bestätigen
+      </a>
+    </p>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#737373;">
+      Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:<br>
+      <span style="word-break:break-all;">${esc(link)}</span>
+    </p>
+    <p style="margin:24px 0 0;font-size:12px;color:#737373;">
+      Der Link ist 7 Tage gültig. Du hast dich nicht angemeldet? Dann ignoriere
+      diese E-Mail einfach – ohne Bestätigung passiert nichts weiter und wir
+      löschen die Daten automatisch.
+    </p>`;
+
+  await send({
+    to,
+    subject: "Bitte bestätige deine Anmeldung beim Boxclub Lustenau",
+    html: shell("Nur noch ein Klick", body),
+  });
+}
+
+/** Step 3: told the applicant it worked, after they confirmed. */
 export async function confirmToApplicant(r: Registration): Promise<void> {
-  // For minors, the guardian is the right recipient — copy them in.
   const to = [r.email];
   if (r.guardian_email && r.guardian_email !== r.email) to.push(r.guardian_email);
 
@@ -162,22 +213,17 @@ export async function confirmToApplicant(r: Registration): Promise<void> {
       Hallo ${esc(r.first_name)},
     </p>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
-      danke für deine Anmeldung beim Boxclub Lustenau. Wir haben deine Daten
-      erhalten und melden uns in den nächsten Tagen mit allen Infos zum
-      Probetraining.
+      deine Anmeldung ist bestätigt und bei unseren Trainern angekommen. Wir
+      melden uns in den nächsten Tagen mit allen Infos zum Probetraining.
     </p>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">
       Gewünschte Gruppe:
       <strong>${esc(GROUP_LABELS[r.training_group] ?? r.training_group)}</strong>
-    </p>
-    <p style="margin:24px 0 0;font-size:12px;color:#737373;">
-      Du hast dich nicht angemeldet? Dann ignoriere diese E-Mail einfach –
-      oder antworte kurz, damit wir die Daten löschen.
     </p>`;
 
   await send({
     to,
-    subject: "Deine Anmeldung beim Boxclub Lustenau",
-    html: shell("Anmeldung erhalten", body),
+    subject: "Anmeldung bestätigt – Boxclub Lustenau",
+    html: shell("Anmeldung bestätigt", body),
   });
 }

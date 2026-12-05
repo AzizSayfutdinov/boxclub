@@ -1,0 +1,110 @@
+---
+import BaseLayout from "../layout/BaseLayout.astro";
+import { url } from "../lib/url";
+---
+
+<BaseLayout
+  title="Anmeldung bestätigen"
+  description="Bestätigung deiner Anmeldung beim Boxclub Lustenau."
+>
+  <section class="mx-auto max-w-2xl px-6 py-24 text-center">
+    <!-- Default state: shown while the token is being checked. -->
+    <div id="state-loading">
+      <h1 class="text-3xl font-bold">Einen Moment …</h1>
+      <p class="mt-4 text-neutral-300">Wir prüfen deinen Bestätigungslink.</p>
+    </div>
+
+    <div id="state-ok" hidden>
+      <p class="text-5xl" aria-hidden="true">🥊</p>
+      <h1 class="mt-4 text-3xl font-bold text-brand">Anmeldung bestätigt</h1>
+      <p class="mt-4 text-neutral-300">
+        Danke! Deine Anmeldung ist bei unseren Trainern angekommen. Wir melden
+        uns in den nächsten Tagen mit allen Infos zum Probetraining.
+      </p>
+      <a
+        href={url("/training")}
+        class="mt-8 inline-block rounded-md bg-brand px-5 py-2.5 font-semibold text-neutral-950 transition hover:bg-brand-light"
+      >
+        Trainingszeiten ansehen
+      </a>
+    </div>
+
+    <div id="state-already" hidden>
+      <h1 class="text-3xl font-bold text-brand">Schon bestätigt</h1>
+      <p class="mt-4 text-neutral-300">
+        Diese Anmeldung hast du bereits bestätigt – du musst nichts weiter tun.
+      </p>
+      <a
+        href={url("/training")}
+        class="mt-8 inline-block rounded-md bg-brand px-5 py-2.5 font-semibold text-neutral-950 transition hover:bg-brand-light"
+      >
+        Trainingszeiten ansehen
+      </a>
+    </div>
+
+    <div id="state-expired" hidden>
+      <h1 class="text-3xl font-bold">Link abgelaufen</h1>
+      <p class="mt-4 text-neutral-300">
+        Bestätigungslinks sind 7 Tage gültig. Bitte melde dich einfach noch
+        einmal an – es dauert nur eine Minute.
+      </p>
+      <a
+        href={url("/registration")}
+        class="mt-8 inline-block rounded-md bg-brand px-5 py-2.5 font-semibold text-neutral-950 transition hover:bg-brand-light"
+      >
+        Neu anmelden
+      </a>
+    </div>
+
+    <div id="state-error" hidden>
+      <h1 class="text-3xl font-bold">Link ungültig</h1>
+      <p class="mt-4 text-neutral-300">
+        Dieser Bestätigungslink konnte nicht zugeordnet werden. Vielleicht wurde
+        er beim Kopieren abgeschnitten – versuch es direkt über den Button in
+        der E-Mail.
+      </p>
+      <p class="mt-4 text-sm text-neutral-400">
+        Wenn es weiterhin nicht klappt, schreib uns an
+        <a href="mailto:info@boxclub-lustenau.at" class="text-brand hover:text-brand-light">
+          info@boxclub-lustenau.at</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { CONFIRM_ENDPOINT } from "../lib/api";
+
+  type StateName = "loading" | "ok" | "already" | "expired" | "error";
+
+  function show(state: StateName) {
+    for (const name of ["loading", "ok", "already", "expired", "error"] as StateName[]) {
+      const el = document.getElementById(`state-${name}`);
+      if (el) el.hidden = name !== state;
+    }
+  }
+
+  async function run() {
+    const token = new URLSearchParams(location.search).get("token");
+    if (!token) return show("error");
+
+    try {
+      const res = await fetch(CONFIRM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+
+      const body = await res.json().catch(() => ({}));
+
+      if (res.ok && body.ok) return show(body.already ? "already" : "ok");
+      if (res.status === 410) return show("expired");
+      return show("error");
+    } catch (err) {
+      console.error(err);
+      show("error");
+    }
+  }
+
+  run();
+</script>
