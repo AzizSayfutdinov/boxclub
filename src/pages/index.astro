@@ -1,9 +1,10 @@
 ---
 import { Image } from "astro:assets";
 
-import pose from "../assets/pose.jpg"
-import ring from "../assets/ring.jpg"
-import gloves from "../assets/gloves1.jpg"
+import ringwalk from "../assets/ringwalk.jpg"
+import boxer from "../assets/boxer-portrait.jpg"
+import gym from "../assets/gym-interior.jpg"
+import handwraps from "../assets/handwraps.jpg"
 
 import  BaseLayout from "../layout/BaseLayout.astro";
 
@@ -12,7 +13,7 @@ import  BaseLayout from "../layout/BaseLayout.astro";
 <!-- Hero -->
 		<section class="relative h-[70vh]">
 			<Image
-				src={ring}
+				src={ringwalk}
 				alt="Boxring im Boxclub Lustenau"
 				width={1600}
 				loading="eager"
@@ -30,9 +31,10 @@ import  BaseLayout from "../layout/BaseLayout.astro";
 		<!-- Gallery -->
 		<section class="mx-auto max-w-5xl px-8 py-16">
 			<h2 class="mb-8 text-3xl font-semibold">Das Training</h2>
-			<div class="grid gap-6 sm:grid-cols-2">
-				<Image src={gloves} alt="Boxhandschuhe" width={800} class="rounded-lg" />
-				<Image src={pose} alt="Boxerin in Grundstellung" width={800} class="rounded-lg" />
+			<div class="grid gap-6 sm:grid-cols-3">
+				<Image src={boxer} alt="Boxer in Grundstellung" width={800} class="rounded-lg" />
+				<Image src={gym} alt="Boxhandschuhe" width={800} class="rounded-lg" />
+				<Image src={handwraps} alt="Boxer Verbereitung" width={800} class="rounded-lg" />
 			</div>
 		</section>
 
