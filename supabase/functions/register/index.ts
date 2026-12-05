@@ -1,4 +1,5 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { confirmToApplicant, notifyTrainers, type Registration } from "./email.ts";
 
 const ALLOWED = new Set([
   "https://www.boxclub-lustenau.at",
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
         privacy_accepted: true,
         photo_consent: b.photo_consent === true,
       })
-      .select("id")
+      .select()
       .single();
 
     if (error) {
@@ -90,9 +91,23 @@ Deno.serve(async (req) => {
       return json({ error: "insert_failed" }, 400);
     }
 
-    // TODO: send email via Resend once the domain is verified
+    const registration = data as Registration;
 
-    return json({ ok: true, id: data.id });
+    // The row is already saved — email is a notification, not part of the
+    // transaction. allSettled so one failing send never blocks the other,
+    // and neither ever turns a successful registration into an error.
+    const results = await Promise.allSettled([
+      notifyTrainers(registration),
+      confirmToApplicant(registration),
+    ]);
+
+    for (const [i, r] of results.entries()) {
+      if (r.status === "rejected") {
+        console.error(i === 0 ? "trainer mail failed" : "applicant mail failed", r.reason);
+      }
+    }
+
+    return json({ ok: true, id: registration.id });
   } catch (err) {
     console.error(err);
     return json({ error: "bad_request" }, 400);
