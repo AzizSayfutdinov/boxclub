@@ -169,6 +169,8 @@ const today = new Date().toISOString().slice(0, 10);
 </BaseLayout>
 
 <script>
+  import { REGISTER_ENDPOINT } from "../lib/api";
+
   const form = document.getElementById("registration-form") as HTMLFormElement;
   const birthDate = document.getElementById("birth_date") as HTMLInputElement;
   const guardian = document.getElementById("guardian-fields") as HTMLFieldSetElement;
@@ -201,7 +203,9 @@ const today = new Date().toISOString().slice(0, 10);
   birthDate.addEventListener("change", syncGuardian);
   syncGuardian();
 
-  form.addEventListener("submit", (event) => {
+  const submitBtn = form.querySelector("button[type=submit]") as HTMLButtonElement;
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const data = Object.fromEntries(new FormData(form).entries());
@@ -213,9 +217,29 @@ const today = new Date().toISOString().slice(0, 10);
       photo_consent: form.photo_consent.checked,
     };
 
-    console.log("Registration payload:", payload);
+    submitBtn.disabled = true;
+    status.textContent = "Wird gesendet …";
+    status.className = "text-sm text-neutral-400";
 
-    status.textContent = "Daten in der Konsole ausgegeben (noch kein Backend).";
-    status.className = "text-sm text-green-500";
+    try {
+      const res = await fetch(REGISTER_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) throw new Error((await res.json()).error ?? "unknown");
+
+      form.reset();
+      syncGuardian();          // reset() clears the birthdate; re-hide guardian fields
+      status.textContent = "Danke! Wir melden uns in Kürze.";
+      status.className = "text-sm text-brand";
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Senden fehlgeschlagen. Bitte später erneut versuchen.";
+      status.className = "text-sm text-red-500";
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 </script>
