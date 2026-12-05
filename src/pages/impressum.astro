@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../layout/BaseLayout.astro";
+import { club, addressLines } from "../lib/club";
+
+const dt = "text-xs font-semibold uppercase tracking-wide text-neutral-400";
+const dd = "mt-1 text-neutral-200";
+---
+
+<BaseLayout title="Impressum" description="Impressum und Offenlegung des Boxclub Lustenau.">
+  <section class="mx-auto max-w-3xl px-6 py-16">
+    <h1 class="text-4xl font-bold">Impressum</h1>
+    <p class="mt-4 text-neutral-300">
+      Angaben gemäß § 5 E-Commerce-Gesetz (ECG) und § 25 Mediengesetz.
+    </p>
+
+    <dl class="mt-10 space-y-6 rounded-lg border border-neutral-800 p-6">
+      <div>
+        <dt class={dt}>Medieninhaber und Herausgeber</dt>
+        <dd class={dd}>{club.legalName}</dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Vereinssitz</dt>
+        <dd class={dd}>
+          <address class="not-italic leading-relaxed">
+            {addressLines.map((line) => <span class="block">{line}</span>)}
+          </address>
+        </dd>
+      </div>
+
+      <div>
+        <dt class={dt}>ZVR-Zahl</dt>
+        <dd class={dd}>{club.zvr}</dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Vereinsbehörde</dt>
+        <dd class={dd}>{club.authority}</dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Vertretungsbefugtes Organ</dt>
+        <dd class={dd}>{club.chairperson}</dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Kontakt</dt>
+        <dd class={dd}>
+          <a href={`mailto:${club.email}`} class="text-brand hover:text-brand-light">
+            {club.email}
+          </a>
+          {club.phone && <span class="block">{club.phone}</span>}
+        </dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Vereinszweck</dt>
+        <dd class={dd}>{club.purpose}</dd>
+      </div>
+
+      <div>
+        <dt class={dt}>Blattlinie</dt>
+        <dd class={dd}>
+          Information über die Tätigkeiten, Angebote und Veranstaltungen des
+          Vereins {club.legalName}.
+        </dd>
+      </div>
+    </dl>
+
+    <h2 class="mt-14 text-2xl font-semibold">Haftung für Inhalte</h2>
+    <p class="mt-4 leading-relaxed text-neutral-300">
+      Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt.
+      Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir
+      jedoch keine Gewähr übernehmen.
+    </p>
+
+    <h2 class="mt-10 text-2xl font-semibold">Haftung für Links</h2>
+    <p class="mt-4 leading-relaxed text-neutral-300">
+      Diese Website enthält Links zu externen Websites Dritter, auf deren
+      Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten
+      ist stets der jeweilige Anbieter verantwortlich.
+    </p>
+
+    <h2 class="mt-10 text-2xl font-semibold">Urheberrecht</h2>
+    <p class="mt-4 leading-relaxed text-neutral-300">
+      Die auf dieser Website veröffentlichten Inhalte und Bilder unterliegen dem
+      österreichischen Urheberrecht. Eine Verwendung außerhalb der Grenzen des
+      Urheberrechts bedarf der vorherigen schriftlichen Zustimmung des Vereins.
+    </p>
+  </section>
+</BaseLayout>

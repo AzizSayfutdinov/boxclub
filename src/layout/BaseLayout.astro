@@ -34,7 +34,19 @@ const {
       <slot />
     </main>
     <footer class="border-t border-neutral-800 px-6 py-8 text-sm text-neutral-400">
-      <p>&copy; {new Date().getFullYear()} Boxclub Lustenau</p>
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; {new Date().getFullYear()} Boxclub Lustenau</p>
+        <nav aria-label="Rechtliches">
+          <ul class="flex gap-6">
+            <li>
+              <a href={url("/impressum")} class="transition-colors hover:text-brand">Impressum</a>
+            </li>
+            <li>
+              <a href={url("/datenschutz")} class="transition-colors hover:text-brand">Datenschutz</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

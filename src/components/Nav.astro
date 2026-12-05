@@ -6,15 +6,15 @@ import logo from "../assets/logo-mark.png";
 const items = [
 
 {href: "/", label: "Home"},
+{href: "/members", label: "Team"},
+{href: "/training", label: "Training"},
+{href: "/registration", label: "Anmeldung"},
 {href: "/news", label: "News"},
 {href: "/contacts", label: "Kontakt"},
-{href: "/registration", label: "Anmeldung"},
-{href: "/members", label: "Mitglieder"},
 ];
 
 const current = Astro.url.pathname;
 ---
-
 
 <header class="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-900/90 backdrop-blur">
   <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4" aria-label="Hauptnavigation">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layout/BaseLayout.astro";
+import { url } from "../lib/url";
 
 const input =
   "w-full rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand user-invalid:border-red-500";
@@ -144,7 +145,7 @@ const today = new Date().toISOString().slice(0, 10);
                  class="mt-1 h-4 w-4 shrink-0 accent-brand" />
           <span>
             <!-- TODO: Fill in the correct URL to the Datenschutzerklärung -->
-            Ich habe die <a href="#" class="text-brand-light underline">Datenschutzerklärung</a>
+            Ich habe die <a href={url("/datenschutz")} class="text-brand-light underline">Datenschutzerklärung</a>
             gelesen und stimme der Verarbeitung meiner Daten zu.
             <span class="text-brand">*</span>
           </span>
