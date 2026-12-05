@@ -21,7 +21,7 @@ export const club = {
   /** TODO: name of the Obmann / vertretungsbefugte Person. */
   chairperson: "PLACEHOLDER",
 
-  email: "info@boxclub-lustenau.at",
+  email: "boxclublustenau@protonmail.com",
 
   /** TODO: club phone number, or leave empty to hide it. */
   phone: "",
