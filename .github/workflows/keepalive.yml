@@ -31,13 +31,22 @@ jobs:
             exit 1
           fi
 
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+          body=$(mktemp)
+          status=$(curl -sS -o "${body}" -w '%{http_code}' \
             --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors \
             "${SUPABASE_URL}/rest/v1/" \
             -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}")
 
           echo "REST API responded ${status}"
+
+          if [ "${status#2}" = "${status}" ]; then
+            # Length only — never the key itself. A truncated paste shows up
+            # here immediately: legacy anon JWTs are ~200+ chars,
+            # sb_publishable_ keys around 50.
+            echo "key length: ${#SUPABASE_PUBLISHABLE_KEY}"
+            echo "response: $(head -c 300 "${body}")"
+          fi
 
           # Any 2xx means the project is awake and serving. Anything else is
           # worth an email from GitHub about a failed workflow.
