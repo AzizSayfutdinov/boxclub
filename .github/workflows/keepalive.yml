@@ -1,0 +1,66 @@
+name: Supabase keep-alive
+
+# Supabase pauses free-tier projects after ~7 days without API activity.
+# A paused project means the registration form silently stops working, so we
+# poke the database API twice a week. Runs Monday and Thursday, which leaves a
+# 3–4 day margin even if GitHub delays the schedule (it often does, by up to
+# an hour or so under load).
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the Supabase REST API
+        env:
+          SUPABASE_URL: https://jomnodfijbeoaiczzulw.supabase.co
+          # Publishable key (sb_publishable_...). Public by design — RLS is
+          # default-deny and anon holds no grants — but kept as a secret so it
+          # is not casually scraped from the repo.
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_PUBLISHABLE_KEY}" ]; then
+            echo "::error::SUPABASE_PUBLISHABLE_KEY secret is not set"
+            exit 1
+          fi
+
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors \
+            "${SUPABASE_URL}/rest/v1/" \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}")
+
+          echo "REST API responded ${status}"
+
+          # Any 2xx means the project is awake and serving. Anything else is
+          # worth an email from GitHub about a failed workflow.
+          case "${status}" in
+            2*) echo "Project is awake." ;;
+            *)  echo "::error::Unexpected status ${status}"; exit 1 ;;
+          esac
+
+      - name: Ping the register function
+        env:
+          SUPABASE_URL: https://jomnodfijbeoaiczzulw.supabase.co
+        run: |
+          set -euo pipefail
+
+          # CORS preflight: reaches the function without creating a row.
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            --max-time 30 --retry 2 --retry-delay 5 --retry-all-errors \
+            -X OPTIONS "${SUPABASE_URL}/functions/v1/register" \
+            -H "Origin: https://www.boxclub-lustenau.at" \
+            -H "Access-Control-Request-Method: POST")
+
+          echo "Edge function responded ${status}"
+
+          case "${status}" in
+            2*) echo "Function is reachable." ;;
+            *)  echo "::error::Unexpected status ${status}"; exit 1 ;;
+          esac
