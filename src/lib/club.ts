@@ -19,7 +19,7 @@ export const club = {
   authority: "Bezirkshauptmannschaft Dornbirn",
 
   /** TODO: name of the Obmann / vertretungsbefugte Person. */
-  chairperson: "PLACEHOLDER",
+  chairperson: "Hannes Klocker",
 
   email: "boxclublustenau@protonmail.com",
 
@@ -31,14 +31,14 @@ export const club = {
 
   address: {
     /** TODO: real training location. */
-    street: "PLACEHOLDER Straße 1",
+    street: "Hasenfeldstrasse 12",
     postalCode: "6890",
     city: "Lustenau",
     country: "Österreich",
   },
 
   /** TODO: coordinates of the training location (currently Lustenau centre). */
-  coords: { lat: 47.4333, lng: 9.6583 },
+  coords: { lat: 47.41666612133472, lng: 9.658312677246679 },
 } as const;
 
 export const addressLines = [

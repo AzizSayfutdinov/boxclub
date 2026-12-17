@@ -16,6 +16,10 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      # Reads public.health — a single-row table that exists only so an
+      # unprivileged key has something legitimate to select. The /rest/v1/
+      # root is service-role-only, and we deliberately keep the service-role
+      # key out of CI.
       - name: Ping the Supabase REST API
         env:
           SUPABASE_URL: https://jomnodfijbeoaiczzulw.supabase.co
@@ -34,7 +38,7 @@ jobs:
           body=$(mktemp)
           status=$(curl -sS -o "${body}" -w '%{http_code}' \
             --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors \
-            "${SUPABASE_URL}/rest/v1/" \
+            "${SUPABASE_URL}/rest/v1/health?select=checked_at&limit=1" \
             -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}")
 

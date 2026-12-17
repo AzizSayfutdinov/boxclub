@@ -39,7 +39,7 @@ const dd = "mt-1 text-neutral-200";
       </div>
 
       <div>
-        <dt class={dt}>Vertretungsbefugtes Organ</dt>
+        <dt class={dt}>Obmann</dt>
         <dd class={dd}>{club.chairperson}</dd>
       </div>
 
@@ -50,19 +50,6 @@ const dd = "mt-1 text-neutral-200";
             {club.email}
           </a>
           {club.phone && <span class="block">{club.phone}</span>}
-        </dd>
-      </div>
-
-      <div>
-        <dt class={dt}>Vereinszweck</dt>
-        <dd class={dd}>{club.purpose}</dd>
-      </div>
-
-      <div>
-        <dt class={dt}>Blattlinie</dt>
-        <dd class={dd}>
-          Information über die Tätigkeiten, Angebote und Veranstaltungen des
-          Vereins {club.legalName}.
         </dd>
       </div>
     </dl>
