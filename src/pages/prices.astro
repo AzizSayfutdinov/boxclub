@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../layout/BaseLayout.astro";
+import { prices, eur } from "../lib/club";
+import { url } from "../lib/url";
+
+const included = [
+  "Betreutes Training in allen angebotenen Gruppen",
+  "Nutzung der Vereinsausrüstung (Sandsäcke, Pratzen, Seile)",
+  "Leihhandschuhe für die ersten Einheiten",
+  "Teilnahme an Vereinsveranstaltungen",
+];
+---
+
+<BaseLayout
+  title="Preise"
+  description="Mitgliedsbeiträge des Boxclub Lustenau – monatlich oder als Jahresbeitrag."
+>
+  <section class="mx-auto max-w-5xl px-6 py-16">
+    <h1 class="text-4xl font-bold">Preise</h1>
+    <p class="mt-4 max-w-2xl text-neutral-300">
+      Das erste Training ist kostenlos – komm einfach vorbei und schau es dir
+      an. Danach entscheidest du, ob du monatlich oder jährlich zahlst.
+    </p>
+
+    <!-- Beiträge -->
+    <div class="mt-10 overflow-x-auto rounded-lg border border-neutral-800">
+      <table class="w-full border-collapse text-left text-sm">
+        <caption class="sr-only">Mitgliedsbeiträge nach Gruppe</caption>
+        <thead class="bg-neutral-800/60 text-xs uppercase tracking-wide text-neutral-400">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">Gruppe</th>
+            <th scope="col" class="px-4 py-3 text-right font-semibold">Monatlich</th>
+            <th scope="col" class="px-4 py-3 text-right font-semibold">Jahresbeitrag</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Hinweis</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-800">
+          {prices.map((p) => (
+            <tr class="transition-colors hover:bg-neutral-800/40">
+              <th scope="row" class="whitespace-nowrap px-4 py-3 font-semibold text-brand">
+                {p.group}
+              </th>
+              <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-neutral-100">
+                {p.monthly === null ? "–" : eur.format(p.monthly)}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-neutral-100">
+                {p.yearly === null ? "gratis" : eur.format(p.yearly)}
+              </td>
+              <td class="px-4 py-3 text-neutral-400">{p.note ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+
+    <!-- Inkludiert -->
+    <h2 class="mt-14 text-2xl font-semibold">Im Beitrag enthalten</h2>
+    <ul class="mt-6 space-y-2">
+      {included.map((item) => (
+        <li class="flex gap-3 text-neutral-300">
+          <span class="mt-1 text-brand" aria-hidden="true">✓</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 text-sm text-neutral-400">
+      Eigene Boxhandschuhe und Bandagen sind nicht enthalten – wir beraten dich
+      gerne beim Kauf.
+    </p>
+
+    <!-- Zahlung -->
+    <h2 class="mt-14 text-2xl font-semibold">Zahlung</h2>
+    <p class="mt-4 max-w-2xl text-neutral-300">
+      Die Beiträge werden per Überweisung bezahlt. Die Kontodaten bekommst du
+      nach deiner Anmeldung. 
+    </p>
+
+    <a
+      href={url("/registration")}
+      class="mt-10 inline-block rounded-md bg-brand px-6 py-3 font-semibold text-neutral-950 transition hover:bg-brand-light"
+    >
+      Jetzt anmelden
+    </a>
+  </section>
+</BaseLayout>

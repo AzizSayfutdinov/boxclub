@@ -62,3 +62,27 @@ export const schedule: Session[] = [
   { group: "Fitnessboxen", days: "Fr", time: "18:00 – 19:30", note: "ohne Sparring" },
   { group: "Wettkampftraining", days: "Sa", time: "10:00 – 12:00", note: "nach Absprache" },
 ];
+
+export type Price = {
+  group: string;
+  /** Monthly fee in EUR, or null when only a yearly rate applies. */
+  monthly: number | null;
+  /** Yearly membership fee in EUR. */
+  yearly: number | null;
+  note?: string;
+};
+
+/** TODO: replace with the fees decided by the Verein. */
+export const prices: Price[] = [
+  { group: "Kinder", monthly: 15, yearly: 150, note: "6 – 12 Jahre" },
+  { group: "Jugend", monthly: 20, yearly: 200, note: "13 – 17 Jahre" },
+  { group: "Erwachsene", monthly: 30, yearly: 300 },
+  { group: "Fitnessboxen", monthly: 25, yearly: 250, note: "ohne Sparring" },
+  { group: "Probetraining", monthly: null, yearly: null, note: "erste Einheit gratis" },
+];
+
+/** Austrian formatting: 30,00 € */
+export const eur = new Intl.NumberFormat("de-AT", {
+  style: "currency",
+  currency: "EUR",
+});
